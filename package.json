@@ -1,0 +1,26 @@
+{
+  "name": "model-arena",
+  "version": "1.0.0",
+  "description": "跨厂商 AI 模型对比平台 - 通过阿里云百炼统一 API 实时对比多厂商模型的输出质量、速度和成本",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "ai",
+    "model",
+    "compare",
+    "benchmark",
+    "dashscope",
+    "qwen",
+    "deepseek",
+    "llm",
+    "arena"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

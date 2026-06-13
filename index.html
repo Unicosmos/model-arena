@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模型竞技场 - 跨厂商对比</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #1a1714; --bg-card: #242019; --bg-input: #2a2520; --bg-hover: #302a24;
+      --border: #3a342c; --border-card: #332d26; --border-focus: #c4873b;
+      --text: #d4cdc4; --text-secondary: #8a7e70; --text-content: #b8ad9e;
+      --accent: #c4873b; --accent-soft: rgba(196,135,59,0.12); --accent-hover: #d4974b;
+      --error: #c45b4a; --success: #5a9e6f; --fastest: #4ecdc4;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3); --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+      --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+    }
+    [data-theme="light"] {
+      --bg: #f5f0ea; --bg-card: #fffdf9; --bg-input: #fffdf9; --bg-hover: #f0ebe4;
+      --border: #e0d8ce; --border-card: #e8e0d6; --border-focus: #b07530;
+      --text: #3d3529; --text-secondary: #8a7e70; --text-content: #5a5045;
+      --accent: #b07530; --accent-soft: rgba(176,117,48,0.08); --accent-hover: #9a6528;
+      --error: #b84a3a; --success: #4a8a5e; --fastest: #3ab5ad;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text);
+      min-height: 100vh; transition: background 0.3s,color 0.3s; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    .theme-toggle {
+      position: fixed; top: 20px; right: 20px; z-index: 100;
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--bg-card); cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s ease; box-shadow: var(--shadow-sm); color: var(--text-secondary);
+    }
+    .theme-toggle:hover { border-color: var(--accent);color: var(--accent);transform: translateY(-1px); }
+    .theme-toggle svg { width: 18px;height: 18px; }
+
+    .header { text-align: center; padding: 32px 20px 8px; }
+    .header h1 { font-family: 'Noto Serif SC',serif; font-size: 24px; font-weight: 700; letter-spacing: 0.02em; }
+    .header p { color: var(--text-secondary); margin-top: 4px; font-size: 12px; }
+
+    .tabs {
+      display: flex; justify-content: center; gap: 4px; margin-bottom: 20px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 4px; width: fit-content; margin-left: auto; margin-right: auto; box-shadow: var(--shadow-sm);
+    }
+    .tab-btn {
+      padding: 7px 16px; border-radius: var(--radius-sm); border: none; background: transparent;
+      color: var(--text-secondary); cursor: pointer; font-size: 12px; font-weight: 500;
+      transition: all 0.2s ease; display: flex; align-items: center; gap: 5px; font-family: inherit;
+    }
+    .tab-btn:hover { color: var(--text);background: var(--bg-hover); }
+    .tab-btn.active { background: var(--accent);color: #fff;box-shadow: var(--shadow-sm); }
+    .tab-btn svg { width: 14px;height: 14px; }
+    .tab-content { display: none; } .tab-content.active { display: block; }
+
+    .app-body { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+
+    /* ── 模型选择器 ── */
+    .model-selector {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md);
+      margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .model-selector-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; cursor: pointer; user-select: none;
+    }
+    .model-selector-header:hover { background: var(--bg-hover);border-radius: var(--radius-md); }
+    .model-selector-header .count { font-size: 12px;color: var(--text-secondary); }
+    .model-selector-header .count .num { color: var(--accent);font-weight: 600; }
+    .model-selector-body { padding: 0 16px 12px; display: none; }
+    .model-selector.open .model-selector-body { display: block; }
+    .model-selector.open .arrow { transform: rotate(180deg); }
+    .arrow { transition: transform 0.2s; display: inline-block; margin-left: 6px; }
+
+    .vendor-group { margin-bottom: 10px; }
+    .vendor-group:last-child { margin-bottom: 0; }
+    .vendor-head {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 0; font-size: 12px; font-weight: 600;
+      border-bottom: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .vendor-dot { width: 8px;height: 8px;border-radius: 50%;flex-shrink: 0; }
+    .vendor-head .note { font-weight: 400;font-size: 11px;color: var(--text-secondary);margin-left: auto; }
+    .vendor-actions { font-size: 11px;color: var(--accent);cursor: pointer; }
+    .vendor-actions:hover { text-decoration: underline; }
+
+    .model-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .model-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 14px; font-size: 11px;
+      border: 1px solid var(--border); background: var(--bg-input);
+      cursor: pointer; transition: all 0.15s; user-select: none;
+      color: var(--text-content);
+    }
+    .model-chip:hover { border-color: var(--accent); }
+    .model-chip.selected { border-color: var(--accent);background: var(--accent-soft);color: var(--text); }
+    .model-chip .tier {
+      font-size: 10px; padding: 1px 5px; border-radius: 3px;
+      background: var(--border); color: var(--text-secondary);
+    }
+    .model-chip.selected .tier { background: rgba(196,135,59,0.2); }
+    .model-chip .price-tag { font-size: 10px;font-family: 'JetBrains Mono',monospace;color: var(--text-secondary); }
+    .model-chip.unavailable { opacity: 0.4; pointer-events: none; }
+    .model-chip.unavailable::after { content: ' (不可用)'; font-size: 10px; color: var(--error); }
+    .model-chip.selected .check { display: inline-block; }
+
+    /* ── input areas ── */
+    .input-area { margin-bottom: 16px; }
+    .upload-area {
+      border: 1.5px dashed var(--border); border-radius: var(--radius-lg);
+      padding: 28px; text-align: center; cursor: pointer; transition: all 0.25s ease;
+      background: var(--bg-card); margin-bottom: 10px;
+    }
+    .upload-area:hover,.upload-area.dragover { border-color: var(--accent);background: var(--accent-soft); }
+    .upload-area.has-image { padding: 10px;border-style: solid; }
+    .upload-area img { max-width: 100%;max-height: 160px;border-radius: var(--radius-md); }
+    .upload-area .placeholder { color: var(--text-secondary);font-size: 12px; }
+    .upload-area .placeholder svg { width: 28px;height: 28px; display: block; margin: 0 auto 8px; opacity: 0.5; }
+
+    .prompt-row { display: flex; gap: 10px; }
+    .prompt-row input,.prompt-row textarea {
+      flex: 1; padding: 10px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-input);
+      color: var(--text); font-size: 13px; outline: none; font-family: inherit;
+      transition: border-color 0.2s,box-shadow 0.2s;
+    }
+    .prompt-row input:focus,.prompt-row textarea:focus { border-color: var(--border-focus);box-shadow: 0 0 0 3px var(--accent-soft); }
+    .prompt-row textarea { resize: vertical;min-height: 56px; }
+
+    .prompt-row button.primary {
+      padding: 10px 24px; border-radius: var(--radius-sm); border: none;
+      font-size: 13px; font-weight: 600; background: var(--accent); color: #fff;
+      cursor: pointer; transition: all 0.2s ease; font-family: inherit; box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+    .prompt-row button.primary:hover { background: var(--accent-hover);transform: translateY(-1px); }
+    .prompt-row button.primary:disabled { opacity: 0.4;cursor: not-allowed;transform: none; }
+
+    .gen-options { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
+    .gen-options select {
+      padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--bg-input); color: var(--text); font-size: 12px; outline: none;
+      cursor: pointer; font-family: inherit;
+    }
+    #fileInput { display: none; }
+
+    /* ── results ── */
+    .results-section { margin-top: 8px; }
+    .results-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 14px; margin-bottom: 10px; font-size: 12px; color: var(--text-secondary);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+    }
+    .results-toolbar.hidden { display: none; }
+    .sync-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    .sync-toggle input { display: none; }
+    .sync-track {
+      width: 30px; height: 16px; border-radius: 8px; background: var(--border);
+      position: relative; transition: background 0.2s;
+    }
+    .sync-track::after {
+      content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%;
+      background: var(--text-secondary); top: 2px; left: 2px; transition: all 0.2s;
+    }
+    .sync-toggle input:checked + .sync-track { background: var(--accent); }
+    .sync-toggle input:checked + .sync-track::after { left: 16px;background: #fff; }
+    .summary-bar { display: flex; gap: 16px;font-size: 11px;flex-wrap: wrap;align-items: center; }
+    .summary-bar .hl { color: var(--accent);font-weight: 600;font-family: 'JetBrains Mono',monospace; }
+
+    .results-grid {
+      display: grid; gap: 10px; padding-bottom: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+    .results-grid.single { grid-template-columns: minmax(300px,600px); justify-content: center; }
+
+    .result-card {
+      background: var(--bg-card); border: 1px solid var(--border-card);
+      border-radius: var(--radius-md); padding: 14px;
+      display: flex; flex-direction: column; min-width: 0;
+      transition: border-color 0.2s,box-shadow 0.25s; box-shadow: var(--shadow-sm);
+    }
+    .result-card:hover { border-color: var(--accent);box-shadow: var(--shadow-md); }
+    .result-card.streaming { border-color: var(--accent); }
+    .result-card.error { border-color: var(--error); }
+    .result-card.is-fastest { border-color: var(--fastest); }
+
+    .card-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .card-header .vendor-tag {
+      font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 500;
+    }
+    .card-header .model-name { font-weight: 600; font-size: 12px; }
+    .card-header .tier-tag {
+      font-size: 10px; color: var(--accent); background: var(--accent-soft);
+      padding: 1px 6px; border-radius: 3px; font-weight: 500;
+    }
+    .card-header .fastest-badge {
+      font-size: 10px; color: var(--fastest); background: rgba(78,205,196,0.12);
+      padding: 1px 6px; border-radius: 3px; font-weight: 600; display: none;
+    }
+    .result-card.is-fastest .fastest-badge { display: inline-block; }
+
+    .card-content {
+      font-size: 13px; line-height: 1.6; color: var(--text-content);
+      flex: 1; overflow-y: auto; min-height: 60px; max-height: 400px;
+      padding-right: 4px; word-break: break-word;
+    }
+    .card-content::-webkit-scrollbar { width: 4px; }
+    .card-content::-webkit-scrollbar-thumb { background: var(--border);border-radius: 2px; }
+    .card-content h1,.card-content h2,.card-content h3 { margin: 8px 0 3px;font-size: 13px;font-weight: 600; }
+    .card-content p { margin: 4px 0; }
+    .card-content ul,.card-content ol { margin: 4px 0;padding-left: 16px; }
+    .card-content code {
+      background: var(--accent-soft); padding: 1px 4px; border-radius: 3px;
+      font-size: 12px; font-family: 'JetBrains Mono',monospace; color: var(--accent);
+    }
+    .card-content pre { background: rgba(0,0,0,0.15);padding: 8px;border-radius: var(--radius-sm);margin: 6px 0;overflow-x: auto;border: 1px solid var(--border); }
+    .card-content pre code { background: none;padding: 0;color: var(--text-content); }
+    .card-content blockquote { border-left: 2px solid var(--accent);padding-left: 10px;margin: 6px 0;color: var(--text-secondary); }
+    .card-content strong { color: var(--accent);font-weight: 600; }
+    .card-content.error-text { color: var(--error); }
+    .card-image { width: 100%;border-radius: var(--radius-sm);margin-bottom: 8px; }
+
+    .card-footer {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px;
+      border-top: 1px solid var(--border-card); font-size: 11px; align-items: center;
+    }
+    .card-footer .stat { display: flex; align-items: center; gap: 3px; }
+    .card-footer .stat svg { width: 11px;height: 11px;opacity: 0.6; }
+    .card-footer .stat-value { font-weight: 500;font-family: 'JetBrains Mono',monospace; }
+    .card-footer .cost-value { color: var(--accent);font-weight: 600;font-family: 'JetBrains Mono',monospace; }
+
+    .loading-dots { display: inline-flex; gap: 3px; align-items: center; }
+    .loading-dots span {
+      width: 4px; height: 4px; border-radius: 50%; background: var(--text-secondary);
+      animation: dotPulse 1.2s ease-in-out infinite;
+    }
+    .loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes dotPulse { 0%,80%,100% { opacity: 0.3;transform: scale(0.8); } 40% { opacity: 1;transform: scale(1.1); } }
+    .streaming-cursor::after { content: '▌';color: var(--accent);animation: blink 0.8s infinite; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .footer { text-align: center; padding: 20px;font-size: 11px;border-top: 1px solid var(--border);margin-top: 24px; }
+    .footer a { color: var(--accent);text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle">
+    <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+  </button>
+
+  <div class="header">
+    <h1>模型竞技场</h1>
+    <p>跨厂商模型输出质量 · 速度 · 成本对比</p>
+  </div>
+
+  <div class="app-body">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="text">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        文本对话
+      </button>
+      <button class="tab-btn" data-tab="vision">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        图片理解
+      </button>
+      <button class="tab-btn" data-tab="image-gen">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        文生图
+      </button>
+    </div>
+
+    <!-- ── 文本对话 ── -->
+    <div class="tab-content active" id="tab-text">
+      <div class="input-area">
+        <div class="prompt-row">
+          <textarea id="textPrompt" placeholder="输入你的问题或指令" rows="2"></textarea>
+          <button class="primary" id="textSendBtn" disabled>开始对比</button>
+        </div>
+      </div>
+      <div class="results-section">
+        <div class="results-toolbar hidden" id="resultsToolbar-text">
+          <label class="sync-toggle">
+            <input type="checkbox" id="syncScrollToggle-text"><span class="sync-track"></span><span>同步滚动</span>
+          </label>
+          <div class="summary-bar" id="summaryBar-text"></div>
+        </div>
+        <div class="results-grid" id="resultsGrid-text"></div>
+      </div>
+    </div>
+
+    <!-- ── 图片理解 ── -->
+    <div class="tab-content" id="tab-vision">
+      <div class="input-area">
+        <div class="upload-area" id="uploadArea">
+          <div class="placeholder" id="placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>拖拽图片到这里，或点击上传</span>
+          </div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*">
+        <div class="prompt-row">
+          <input type="text" id="visionPrompt" placeholder="输入你的问题" value="描述这张图片">
+          <button class="primary" id="visionSendBtn" disabled>开始对比</button>
+        </div>
+      </div>
+      <div class="results-section">
+        <div class="results-toolbar hidden" id="resultsToolbar-vision">
+          <label class="sync-toggle">
+            <input type="checkbox" id="syncScrollToggle-vision"><span class="sync-track"></span><span>同步滚动</span>
+          </label>
+          <div class="summary-bar" id="summaryBar-vision"></div>
+        </div>
+        <div class="results-grid" id="resultsGrid-vision"></div>
+      </div>
+    </div>
+
+    <!-- ── 文生图 ── -->
+    <div class="tab-content" id="tab-image-gen">
+      <div class="input-area">
+        <div style="background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--text-secondary);">
+          <span style="color:var(--accent);font-weight:600;">⚠️ 注意：</span>
+          图片生成需要先在<a href="https://bailian.console.aliyun.com" target="_blank" style="color:var(--accent)">百炼控制台</a>开通"通义万相"服务
+        </div>
+        <div class="prompt-row" style="flex-direction:column;gap:10px">
+          <textarea id="genPrompt" placeholder="描述你想生成的图片" rows="2" style="width:100%"></textarea>
+          <div class="gen-options">
+            <select id="sizeSelect">
+              <option value="1024*1024">1:1 正方形</option><option value="768*1024">3:4 竖版</option>
+              <option value="1024*768">4:3 横版</option><option value="1280*720">16:9 宽屏</option>
+            </select>
+            <button class="primary" id="genSendBtn" disabled>生成对比</button>
+          </div>
+        </div>
+      </div>
+      <div class="results-section">
+        <div class="results-toolbar hidden" id="resultsToolbar-image-gen">
+          <label class="sync-toggle">
+            <input type="checkbox" id="syncScrollToggle-image-gen"><span class="sync-track"></span><span>同步滚动</span>
+          </label>
+          <div class="summary-bar" id="summaryBar-image-gen"></div>
+        </div>
+        <div class="results-grid" id="resultsGrid-image-gen"></div>
+      </div>
+    </div>
+
+    <!-- ── 全局模型选择器 ── -->
+    <div class="model-selector" id="modelSelector">
+      <div class="model-selector-header" id="selectorToggle">
+        <div class="count">已选 <span class="num" id="selectedCount">0</span> 个模型</div>
+        <div><span style="font-size:12px">展开选择</span><span class="arrow">▼</span></div>
+      </div>
+      <div class="model-selector-body" id="selectorBody">
+        <div id="vendorList"></div>
+        <div style="margin-top:8px;font-size:11px;color:var(--text-secondary);border-top:1px solid var(--border);padding-top:8px">
+          ⚠️ 价格为估算值，非官方实时数据。请以<a href="https://bailian.console.aliyun.com/cn-beijing#/model-market/all" target="_blank" style="color:var(--accent)">百炼模型广场</a>实时价格为准
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">基于 <a href="https://bailian.console.aliyun.com" target="_blank">阿里云百炼</a> 统一 API · <a href="https://bailian.console.aliyun.com/cn-beijing#/model-market/all" target="_blank" style="color:var(--accent)">查看实时价格 →</a></div>
+
+  <script>
+    // ═══════════════════════════════════════════════════════
+    const $ = id => document.getElementById(id);
+    const state = {
+      tab: 'text',
+      models: [], defaults: [],
+      selections: { text: [], vision: [], 'image-gen': [] },
+      imageBase64: '', mimeType: '',
+      syncScroll: false, scrollSyncing: false, cardStates: {}
+    };
+    const ico = {
+      clock: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      bar: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+      down: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="3" x2="12" y2="12"/></svg>',
+      up: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 7 12 3 8 7"/><line x1="12" y1="3" x2="12" y2="12"/></svg>',
+      coin: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>',
+      zap: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+    };
+
+    // ── 按标签获取结果区引用 ──
+    function getResultRefs(tab) {
+      return {
+        grid: $(`resultsGrid-${tab}`),
+        toolbar: $(`resultsToolbar-${tab}`),
+        summary: $(`summaryBar-${tab}`),
+        syncToggle: $(`syncScrollToggle-${tab}`)
+      };
+    }
+
+    // ── Theme ──
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+    applyTheme();
+    $('themeToggle').addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', currentTheme); applyTheme();
+    });
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      $('iconMoon').style.display = currentTheme === 'dark' ? 'block' : 'none';
+      $('iconSun').style.display = currentTheme === 'dark' ? 'none' : 'block';
+    }
+
+    // ── Tab ──
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        $(`tab-${tab}`).classList.add('active');
+        state.tab = tab;
+        initSelector(tab);
+        updateSendBtn();
+      });
+    });
+    function capOf(t) { return t === 'vision' ? 'vision' : t === 'image-gen' ? 'image-gen' : 'text'; }
+
+    // ── Model selector ──
+    let fullData = null;
+
+    async function initSelector(tab) {
+      const cap = capOf(tab);
+      if (!fullData) { const r = await fetch('/api/models'); fullData = await r.json(); }
+      const groups = []; const defaults = [];
+      for (const g of fullData.groups) {
+        const f = g.models.filter(m => m.capabilities.includes(cap));
+        if (f.length) { groups.push({ ...g, models: f }); defaults.push(f[0].id); }
+      }
+      state.models = groups.flatMap(g => g.models);
+      state.defaults = defaults;
+      // 保留已有选择
+      const existing = state.selections[tab] || [];
+      const s = new Set(existing);
+      const merged = [];
+      state.models.forEach(m => { if (s.has(m.id) && !merged.includes(m.id)) merged.push(m.id); });
+      defaults.forEach(d => { if (!merged.includes(d)) merged.push(d); });
+      state.selections[tab] = merged.length ? merged : [defaults[0]];
+      renderVendors(groups);
+      updateCount();
+      updateSendBtn();
+    }
+
+    function renderVendors(groups) {
+      const sel = state.selections[state.tab] || [];
+      $('vendorList').innerHTML = groups.map(g => `
+        <div class="vendor-group">
+          <div class="vendor-head">
+            <span class="vendor-dot" style="background:${g.color}"></span>${g.vendor}
+            ${g.note ? `<span class="note">${g.note}</span>` : ''}
+            <span class="vendor-actions" data-vk="${g.vendorKey}" data-act="sel">全选</span>
+            <span class="vendor-actions" style="margin-left:4px" data-vk="${g.vendorKey}" data-act="des">取消</span>
+          </div>
+          <div class="model-chips">
+            ${g.models.map(m => {
+              const p = m.pricePerMillion ? `${m.pricePerMillion}元/M` : m.pricePerImage ? `${m.pricePerImage}元/张` : '?';
+              const isUnavailable = m.health && m.health.ok === false;
+              return `<span class="model-chip${sel.includes(m.id)?' selected':''}${isUnavailable?' unavailable':''}" data-id="${m.id}">
+                <svg class="check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                ${m.name}<span class="tier">${m.tier}</span><span class="price-tag">${p}</span>
+              </span>`;
+            }).join('')}
+          </div>
+        </div>`).join('');
+      $('vendorList').querySelectorAll('.model-chip').forEach(c => c.addEventListener('click', () => toggleModel(c.dataset.id)));
+      $('vendorList').querySelectorAll('.vendor-actions').forEach(a => {
+        a.addEventListener('click', e => {
+          e.stopPropagation();
+          const ids = state.models.filter(m => {
+            const gr = fullData.groups.find(g => g.vendorKey === a.dataset.vk);
+            return gr && gr.models.some(gm => gm.id === m.id);
+          }).map(m => m.id);
+          if (a.dataset.act === 'sel') {
+            state.selections[state.tab] = [...new Set([...state.selections[state.tab], ...ids])];
+          } else {
+            state.selections[state.tab] = state.selections[state.tab].filter(id => !ids.includes(id));
+            if (!state.selections[state.tab].length && ids.length) state.selections[state.tab] = [ids[0]];
+          }
+          const grps = fullData.groups.map(g => ({ ...g, models: g.models.filter(m => m.capabilities.includes(capOf(state.tab))) })).filter(g => g.models.length);
+          renderVendors(grps); updateCount(); updateSendBtn();
+        });
+      });
+    }
+
+    function toggleModel(id) {
+      const s = state.selections[state.tab]; const i = s.indexOf(id);
+      if (i >= 0) { if (s.length > 1) s.splice(i, 1); }
+      else s.push(id);
+      document.querySelectorAll('.model-chip').forEach(c => { if (c.dataset.id === id) c.classList.toggle('selected'); });
+      updateCount(); updateSendBtn();
+    }
+    function updateCount() { $('selectedCount').textContent = (state.selections[state.tab]||[]).length; }
+    function updateSendBtn() {
+      const b = { text: $('textSendBtn'), vision: $('visionSendBtn'), 'image-gen': $('genSendBtn') }[state.tab];
+      if (b) b.disabled = !(state.selections[state.tab]||[]).length;
+    }
+
+    $('selectorToggle').addEventListener('click', () => $('modelSelector').classList.toggle('open'));
+
+    // ── Upload ──
+    const up = $('uploadArea'), fi = $('fileInput');
+    up.addEventListener('click', () => fi.click());
+    up.addEventListener('dragover', e => { e.preventDefault(); up.classList.add('dragover'); });
+    up.addEventListener('dragleave', () => up.classList.remove('dragover'));
+    up.addEventListener('drop', e => { e.preventDefault(); up.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+    fi.addEventListener('change', () => { if (fi.files.length) handleFile(fi.files[0]); });
+    function handleFile(f) {
+      if (!f.type.startsWith('image/')) return alert('请上传图片');
+      state.mimeType = f.type;
+      const r = new FileReader();
+      r.onload = e => { state.imageBase64 = e.target.result.split(',')[1]; up.classList.add('has-image'); up.innerHTML = `<img src="${e.target.result}" alt="uploaded">`; $('visionSendBtn').disabled = false; };
+      r.readAsDataURL(f);
+    }
+
+    // ── Sync scroll ──
+    function setupCardScroll(card) {
+      const ct = card.querySelector('.card-content'); if (!ct) return;
+      ct.addEventListener('scroll', () => {
+        if (!state.syncScroll || state.scrollSyncing) return;
+        state.scrollSyncing = true;
+        const ratio = ct.scrollTop / Math.max(1, ct.scrollHeight - ct.clientHeight);
+        document.querySelectorAll('.result-card .card-content').forEach(el => { if (el !== ct) el.scrollTop = ratio * (el.scrollHeight - el.clientHeight); });
+        requestAnimationFrame(() => { state.scrollSyncing = false; });
+      });
+    }
+
+    // ── SSE ──
+    async function* parseSSE(resp) {
+      const r = resp.body.getReader(); const d = new TextDecoder(); let buf = '';
+      while (true) {
+        const { done, value } = await r.read(); if (done) break;
+        buf += d.decode(value, { stream: true }); let i;
+        while ((i = buf.indexOf('\n\n')) !== -1) {
+          const raw = buf.slice(0, i); buf = buf.slice(i + 2);
+          const lines = raw.split('\n'); let ev = 'message', ds = '';
+          for (const l of lines) { if (l.startsWith('event: ')) ev = l.slice(7).trim(); else if (l.startsWith('data: ')) ds += (ds ? '\n' : '') + l.slice(6); }
+          if (ds) { try { yield { event: ev, data: JSON.parse(ds) }; } catch {} }
+        }
+      }
+    }
+    function calcCost(usage, ppm) { if (!usage || !ppm) return null; return ((usage.completion_tokens||0) * ppm / 1e6).toFixed(4); }
+    function fmtC(y) { if (!y) return '--'; const n = parseFloat(y); return n < 0.0001 ? '<0.0001' : n < 0.01 ? n.toFixed(4) : n.toFixed(3); }
+
+    // ── Error display ──
+    function getErrorDisplay(err, errorType) {
+      if (errorType === 'model_not_found') return '模型 ID 不存在，请检查 models.json';
+      if (errorType === 'access_denied') return '无此模型调用权限，请在百炼控制台开通';
+      if (errorType === 'rate_limit') return '触发频率限制，请稍后重试';
+      if (errorType === 'invalid_param') return '请求参数错误（图片格式不支持等）';
+      return err;
+    }
+
+    // ── Compare ──
+    $('textPrompt').addEventListener('input', () => { $('textSendBtn').disabled = !$('textPrompt').value.trim(); });
+    $('textSendBtn').addEventListener('click', () => startCompare('text', $('textPrompt').value.trim()));
+    $('visionSendBtn').addEventListener('click', () => startCompare('vision', $('visionPrompt').value.trim()));
+
+    async function startCompare(tab, prompt) {
+      const cap = capOf(tab);
+      const models = state.selections[tab] || [];
+      if (!models.length) return alert('请选择至少一个模型');
+      if (!prompt && cap !== 'vision') return alert('请输入提示词');
+
+      const btn = { text: $('textSendBtn'), vision: $('visionSendBtn'), 'image-gen': $('genSendBtn') }[tab];
+      btn.disabled = true; btn.textContent = '对比中...';
+      const refs = getResultRefs(tab);
+      refs.toolbar.classList.add('hidden');
+      refs.grid.innerHTML = '';
+      refs.grid.className = 'results-grid';
+      state.cardStates = {};
+
+      try {
+        const body = { models, prompt };
+        if (cap === 'vision') {
+          if (!state.imageBase64) return alert('请上传图片');
+          body.imageBase64 = state.imageBase64; body.mimeType = state.mimeType;
+        }
+        const res = await fetch('/api/compare/stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!res.ok) { const e = await res.json(); throw new Error(e.error || `HTTP ${res.status}`); }
+
+        let firstDone = null; const results = {}; let totalTok = 0, totalCost = 0;
+
+        for await (const { event, data } of parseSSE(res)) {
+          switch (event) {
+            case 'models': {
+              // 按厂商+层级排序（后端已排，前端二次确认）
+              const tierO = { '旗舰': 0, '高端': 1, '旗舰生图': 1, '专业': 2, '专业生图': 2, '均衡': 3, '标准': 4, '标准生图': 4, '轻量': 5, '长文本': 6, '视觉': 7, '视觉旗舰': 7, '视觉标准': 8, '视觉新版': 9 };
+              data.sort((a, b) => {
+                if (a.vendorKey !== b.vendorKey) return a.vendorKey.localeCompare(b.vendorKey);
+                return (tierO[a.tier] ?? 99) - (tierO[b.tier] ?? 99);
+              });
+              data.forEach(m => {
+                state.cardStates[m.id] = { content: '', usage: null, elapsed: null, firstTokenTime: null, error: null, done: false, renderScheduled: false };
+                const card = document.createElement('div');
+                card.className = 'result-card streaming'; card.id = `card-${m.id}`;
+                const c = fullData?.groups?.find(g => g.vendorKey === m.vendorKey)?.color || '#888';
+                card.innerHTML = `<div class="card-header"><span class="vendor-tag" style="background:${c}22;color:${c}">${m.vendor||m.vendorKey}</span><span class="model-name">${m.name}</span><span class="tier-tag">${m.tier}</span><span class="fastest-badge">⚡最快</span></div><div class="card-content"><span class="loading-dots"><span></span><span></span><span></span></span></div><div class="card-footer"><div class="stat">${ico.zap}<span class="stat-value" id="ftt-${m.id}">--</span></div><div class="stat">${ico.clock}<span class="stat-value" id="time-${m.id}">流式中</span></div><div class="stat">${ico.bar}<span class="stat-value" id="tok-${m.id}">--</span> tok</div><div class="stat">${ico.coin}<span class="cost-value" id="cost-${m.id}">--</span></div></div>`;
+                refs.grid.appendChild(card); setupCardScroll(card);
+              });
+              if (data.length === 1) refs.grid.classList.add('single');
+              break;
+            }
+            case 'delta': {
+              const s = state.cardStates[data.model]; if (!s) break;
+              s.content += data.content; scheduleRender(data.model, tab); break;
+            }
+            case 'first-token': { const s = state.cardStates[data.model]; if (s) s.firstTokenTime = data.elapsed; break; }
+            case 'done': {
+              const s = state.cardStates[data.model]; if (!s) break;
+              s.done = true; s.usage = data.usage; s.elapsed = data.elapsed;
+              results[data.model] = { ...s }; totalTok += data.usage?.total_tokens || 0;
+              const c = calcCost(data.usage, data.pricePerMillion); if (c) totalCost += parseFloat(c);
+              if (!firstDone) { firstDone = data.model; const card = $(`card-${data.model}`); if (card) card.classList.add('is-fastest'); }
+              finalizeCard(data.model, s, data.pricePerMillion); break;
+            }
+            case 'error': {
+              const s = state.cardStates[data.model];
+              if (s) { s.error = data.error; s.elapsed = data.elapsed; s.done = true; }
+              const card = $(`card-${data.model}`); 
+              if (card) { 
+                card.classList.remove('streaming'); card.classList.add('error'); 
+                card.querySelector('.card-content').className = 'card-content error-text'; 
+                card.querySelector('.card-content').textContent = '错误: ' + getErrorDisplay(data.error, data.errorType);
+                card.querySelector('.card-footer').innerHTML = `<div class="stat">${ico.clock}<span class="stat-value">${(data.elapsed/1000).toFixed(1)}s</span></div>`; 
+              }
+              results[data.model] = { error: data.error, elapsed: data.elapsed }; break;
+            }
+            case 'summary': {
+              const valid = Object.values(results).filter(r => !r.error);
+              if (valid.length) {
+                const times = valid.map(r => r.elapsed).filter(Boolean);
+                const mn = Math.min(...times), mx = Math.max(...times);
+                refs.toolbar.classList.remove('hidden');
+                refs.summary.innerHTML = `<span>${valid.length}/${Object.keys(results).length}个成功</span><span>最快 <span class="hl">${(mn/1000).toFixed(1)}s</span>/最慢 <span class="hl">${(mx/1000).toFixed(1)}s</span></span><span>消耗 <span class="hl">${totalTok}</span> tok</span><span>≈ <span class="hl">¥${fmtC(totalCost)}</span></span>`;
+              }
+              break;
+            }
+            case 'fatal': throw new Error(data.error);
+          }
+        }
+      } catch (err) { refs.grid.innerHTML = `<div class="result-card error"><div class="card-content error-text">请求失败: ${err.message}</div></div>`; }
+      btn.disabled = false; btn.textContent = '开始对比';
+    }
+
+    function scheduleRender(mid, tab) {
+      const s = state.cardStates[mid]; if (!s || s.renderScheduled) return;
+      s.renderScheduled = true;
+      requestAnimationFrame(() => {
+        s.renderScheduled = false;
+        const card = $(`card-${mid}`); if (!card) return;
+        const ct = card.querySelector('.card-content'); ct.innerHTML = '';
+        const sp = document.createElement('span'); sp.className = 'streaming-cursor'; sp.textContent = s.content; ct.appendChild(sp);
+      });
+    }
+    function finalizeCard(mid, s, ppm) {
+      const card = $(`card-${mid}`); if (!card) return;
+      card.classList.remove('streaming');
+      card.querySelector('.card-content').innerHTML = marked.parse(s.content);
+      const cost = calcCost(s.usage, ppm);
+      card.querySelector('.card-footer').innerHTML = `
+        <div class="stat">${ico.zap}<span class="stat-value">${s.firstTokenTime ? (s.firstTokenTime/1000).toFixed(1)+'s' : '--'}</span></div>
+        <div class="stat">${ico.clock}<span class="stat-value">${(s.elapsed/1000).toFixed(1)}s</span></div>
+        <div class="stat">${ico.bar}<span class="stat-value">${s.usage?.total_tokens||'--'}</span> tok</div>
+        <div class="stat">${ico.down}<span class="stat-value">${s.usage?.prompt_tokens||'--'}</span></div>
+        <div class="stat">${ico.up}<span class="stat-value">${s.usage?.completion_tokens||'--'}</span></div>
+        <div class="stat">${ico.coin}<span class="cost-value">¥${fmtC(cost)}</span></div>`;
+    }
+
+    // ── Image gen ──
+    $('genPrompt').addEventListener('input', () => { $('genSendBtn').disabled = !$('genPrompt').value.trim(); });
+    $('genSendBtn').addEventListener('click', async () => {
+      const prompt = $('genPrompt').value.trim(); if (!prompt) return alert('请输入图片描述');
+      const models = state.selections['image-gen']||[]; if (!models.length) return alert('请至少选择一个模型');
+      const size = $('sizeSelect').value;
+      const btn = $('genSendBtn'); btn.disabled = true; btn.textContent = '生成中...';
+      const refs = getResultRefs('image-gen');
+      refs.toolbar.classList.add('hidden'); refs.grid.innerHTML = '';
+      try {
+        const res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, size, models }) });
+        const data = await res.json(); if (data.error) throw new Error(data.error);
+        let min = Infinity, max = 0, tc = 0; refs.grid.innerHTML = '';
+        data.results.forEach(r => {
+          if (r.elapsed < min) min = r.elapsed; if (r.elapsed > max) max = r.elapsed; if (r.pricePerImage) tc += r.pricePerImage;
+          const card = document.createElement('div'); card.className = `result-card${r.error?' error':''}`;
+          const c = fullData?.groups?.find(g => g.vendor === r.vendor || g.vendorKey === r.vendor)?.color || '#888';
+          card.innerHTML = `<div class="card-header"><span class="vendor-tag" style="background:${c}22;color:${c}">${r.vendor||''}</span><span class="model-name">${r.name}</span><span class="tier-tag">${r.desc||''}</span></div><div class="card-content${r.error?' error-text':''}">${r.error ? `错误: ${r.error}` : `<img src="${r.image}" class="card-image">`}</div><div class="card-footer"><div class="stat">${ico.clock}<span class="stat-value">${(r.elapsed/1000).toFixed(1)}s</span></div>${r.pricePerImage ? `<div class="stat">${ico.coin}<span class="cost-value">¥${r.pricePerImage.toFixed(2)}</span></div>` : ''}</div>`;
+          refs.grid.appendChild(card);
+        });
+        const valid = data.results.filter(r => !r.error);
+        if (valid.length) { refs.toolbar.classList.remove('hidden'); refs.summary.innerHTML = `<span>${valid.length}/${data.results.length}个成功</span><span>最快 <span class="hl">${(min/1000).toFixed(1)}s</span>/最慢 <span class="hl">${(max/1000).toFixed(1)}s</span></span><span>≈ <span class="hl">¥${tc.toFixed(2)}</span></span>`; }
+      } catch (err) { refs.grid.innerHTML = `<div class="result-card error"><div class="card-content error-text">请求失败: ${err.message}</div></div>`; }
+      btn.disabled = false; btn.textContent = '生成对比';
+    });
+
+    // ── Init ──
+    ['text', 'vision', 'image-gen'].forEach(tab => {
+      const t = $(`syncScrollToggle-${tab}`);
+      if (t) t.addEventListener('change', () => { state.syncScroll = t.checked; });
+    });
+    initSelector('text');
+    $('modelSelector').classList.add('open');
+  </script>
+</body>
+</html>

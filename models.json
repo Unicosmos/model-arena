@@ -1,0 +1,100 @@
+{
+  "note": "⚠️ 模型 ID 来自百炼市场（2026-06）。价格栏为估算值，非官方实时数据，请以官网为准。",
+  "pricingUrl": "https://bailian.console.aliyun.com/cn-beijing#/model-market/all",
+  "groups": [
+    {
+      "vendor": "Qwen (阿里云)",
+      "vendorKey": "qwen",
+      "color": "#c4873b",
+      "models": [
+        { "id": "qwen3.7-max", "name": "Qwen3.7-Max", "tier": "旗舰", "capabilities": ["text"], "pricePerMillion": 12 },
+        { "id": "qwen3.7-plus", "name": "Qwen3.7-Plus", "tier": "高端", "capabilities": ["text", "vision"], "pricePerMillion": 8 },
+        { "id": "qwen3.6-flash", "name": "Qwen3.6-Flash", "tier": "轻量", "capabilities": ["text"], "pricePerMillion": 0.5 },
+        { "id": "qwen3.5-omni-plus", "name": "Qwen3.5-Omni", "tier": "全模态", "capabilities": ["text", "vision"], "pricePerMillion": 8 },
+        { "id": "qwen-max", "name": "Qwen-Max", "tier": "经典旗舰", "capabilities": ["text"], "pricePerMillion": 8 },
+        { "id": "qwen-plus", "name": "Qwen-Plus", "tier": "均衡", "capabilities": ["text", "vision"], "pricePerMillion": 2 },
+        { "id": "qwen-turbo", "name": "Qwen-Turbo", "tier": "轻量", "capabilities": ["text"], "pricePerMillion": 0.6 },
+        { "id": "qwen-long", "name": "Qwen-Long", "tier": "长文本", "capabilities": ["text"], "pricePerMillion": 2 },
+        { "id": "qwen-vl-max", "name": "Qwen-VL-Max", "tier": "视觉旗舰", "capabilities": ["vision"], "pricePerMillion": 8 },
+        { "id": "qwen-vl-plus", "name": "Qwen-VL-Plus", "tier": "视觉标准", "capabilities": ["vision"], "pricePerMillion": 4 },
+        { "id": "qwen3-vl-plus", "name": "Qwen3-VL-Plus", "tier": "视觉新版", "capabilities": ["vision"], "pricePerMillion": 4 },
+        { "id": "wan2.7-image-pro", "name": "Wan2.7-Image-Pro", "tier": "旗舰生图", "capabilities": ["vision", "image-gen"], "pricePerMillion": 8 },
+        { "id": "qwen-image-plus", "name": "Qwen-Image-Plus", "tier": "Plus生图", "capabilities": ["image-gen"], "pricePerImage": 0.30 },
+        { "id": "qwen-image-max", "name": "Qwen-Image-Max", "tier": "Max生图", "capabilities": ["image-gen"], "pricePerImage": 0.60 },
+        { "id": "qwen-image-2.0", "name": "Qwen-Image-2.0", "tier": "标准生图", "capabilities": ["image-gen"], "pricePerImage": 0.20 },
+        { "id": "qwen-image-2.0-pro", "name": "Qwen-Image-2.0-Pro", "tier": "专业生图", "capabilities": ["image-gen"], "pricePerImage": 0.50 },
+        { "id": "wanx-v1", "name": "Wanx-V1", "tier": "标准", "capabilities": ["image-gen"], "pricePerImage": 0.16 },
+        { "id": "wanx2.1-t2i-plus", "name": "Wanx2.1-Plus", "tier": "高质量", "capabilities": ["image-gen"], "pricePerImage": 0.24 }
+      ]
+    },
+    {
+      "vendor": "DeepSeek (深度求索)",
+      "vendorKey": "deepseek",
+      "color": "#4fc3f7",
+      "models": [
+        { "id": "deepseek-v4-pro", "name": "DeepSeek-V4-Pro", "tier": "旗舰", "capabilities": ["text"], "pricePerMillion": 4 },
+        { "id": "deepseek-v4-flash", "name": "DeepSeek-V4-Flash", "tier": "轻量", "capabilities": ["text"], "pricePerMillion": 1 },
+        { "id": "deepseek-v3", "name": "DeepSeek-V3", "tier": "经典", "capabilities": ["text"], "pricePerMillion": 2 },
+        { "id": "deepseek-r1", "name": "DeepSeek-R1", "tier": "推理", "capabilities": ["text"], "pricePerMillion": 4 }
+      ]
+    },
+    {
+      "vendor": "月之暗面 (Kimi)",
+      "vendorKey": "kimi",
+      "color": "#ff7043",
+      "models": [
+        { "id": "kimi-k2.6", "name": "Kimi-K2.6", "tier": "旗舰", "capabilities": ["text"], "pricePerMillion": 4 },
+        { "id": "kimi-k2.5", "name": "Kimi-K2.5", "tier": "均衡", "capabilities": ["text"], "pricePerMillion": 2 }
+      ]
+    },
+    {
+      "vendor": "智谱 AI (GLM)",
+      "vendorKey": "glm",
+      "color": "#7c4dff",
+      "models": [
+        { "id": "glm-5.1", "name": "GLM-5.1", "tier": "旗舰", "capabilities": ["text"], "pricePerMillion": 6 },
+        { "id": "glm-4-plus", "name": "GLM-4-Plus", "tier": "经典", "capabilities": ["text"], "pricePerMillion": 8 },
+        { "id": "glm-4v-plus", "name": "GLM-4V-Plus", "tier": "视觉", "capabilities": ["vision"], "pricePerMillion": 8 },
+        { "id": "glm-4-flash", "name": "GLM-4-Flash", "tier": "轻量", "capabilities": ["text"], "pricePerMillion": 1 }
+      ]
+    },
+    {
+      "vendor": "MiniMax",
+      "vendorKey": "minimax",
+      "color": "#66bb6a",
+      "models": [
+        { "id": "MiniMax-M2.7", "name": "MiniMax-M2.7", "tier": "旗舰", "capabilities": ["text"], "pricePerMillion": 4 },
+        { "id": "MiniMax-M2.5", "name": "MiniMax-M2.5", "tier": "均衡", "capabilities": ["text"], "pricePerMillion": 2 },
+        { "id": "MiniMax-VL", "name": "MiniMax-VL", "tier": "视觉", "capabilities": ["vision"], "pricePerMillion": 4 }
+      ]
+    },
+    {
+      "vendor": "Mimo",
+      "vendorKey": "mimo",
+      "color": "#ffa726",
+      "models": [
+        { "id": "mimo-v2.5-pro", "name": "Mimo-V2.5-Pro", "tier": "旗舰", "capabilities": ["text"], "pricePerMillion": 4 },
+        { "id": "mimo-v2.5-lite", "name": "Mimo-V2.5-Lite", "tier": "轻量", "capabilities": ["text"], "pricePerMillion": 1 }
+      ]
+    },
+    {
+      "vendor": "零一万物 (Yi)",
+      "vendorKey": "yi",
+      "color": "#ab47bc",
+      "models": [
+        { "id": "yi-large", "name": "Yi-Large", "tier": "旗舰", "capabilities": ["text"], "pricePerMillion": 4 },
+        { "id": "yi-lightning", "name": "Yi-Lightning", "tier": "轻量", "capabilities": ["text"], "pricePerMillion": 1 },
+        { "id": "yi-vision", "name": "Yi-Vision", "tier": "视觉", "capabilities": ["vision"], "pricePerMillion": 4 }
+      ]
+    },
+    {
+      "vendor": "百川智能 (Baichuan)",
+      "vendorKey": "baichuan",
+      "color": "#ec407a",
+      "models": [
+        { "id": "baichuan4", "name": "Baichuan4", "tier": "旗舰", "capabilities": ["text"], "pricePerMillion": 4 },
+        { "id": "baichuan3-turbo", "name": "Baichuan3-Turbo", "tier": "轻量", "capabilities": ["text"], "pricePerMillion": 1 }
+      ]
+    }
+  ]
+}
